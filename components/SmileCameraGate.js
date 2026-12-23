@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Smile, Sparkles } from '@/components/ui/icons';
 
-const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
+const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
 const SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js';
+// The script only runs if it is byte for byte the version that was checked.
+const SCRIPT_HASH = 'sha384-gzn2n++arkvyhdNLmUf1s6F5NZ8iAbZ7FhIt+Zw7Jlf1n/vNTmZ3+cYr7S4ogyco';
 
 function getWindow() {
   const hour = new Date().getHours();
@@ -85,6 +87,8 @@ export default function SmileCameraGate({ onDismiss }) {
       if (window.faceapi) return resolve();
       const script = document.createElement('script');
       script.src = SCRIPT_URL;
+      script.integrity = SCRIPT_HASH;
+      script.crossOrigin = 'anonymous';
       script.onload = () => resolve();
       script.onerror = () => reject(new Error('Could not load smile detection.'));
       document.body.appendChild(script);

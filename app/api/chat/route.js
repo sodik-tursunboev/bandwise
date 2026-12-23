@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
@@ -16,6 +17,8 @@ You must respond with ONLY a raw JSON object, no markdown fences, no extra text,
 {"reply": "your friendly reply here", "bandBoosterTip": "a short Band Booster Tip rewriting her last message into a more advanced Band 9.0-style phrase, or a bonus advanced synonym/idiom if her message was already excellent"}`;
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const { message, history } = await req.json();
 
@@ -61,7 +64,7 @@ export async function POST(req) {
   } catch (err) {
     console.error('chat route error', err);
     return Response.json(
-      { error: 'Something went wrong talking to the AI. Please try again. 🌸', debug: String(err?.message || err) },
+      { error: 'Something went wrong talking to the AI. Please try again. 🌸' },
       { status: 500 }
     );
   }

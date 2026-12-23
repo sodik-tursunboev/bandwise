@@ -1,9 +1,12 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const { topic } = await req.json();
     if (!topic) return Response.json({ error: 'Topic is required.' }, { status: 400 });
@@ -35,6 +38,6 @@ Respond with ONLY a raw JSON array (no markdown fences), of 4 objects shaped lik
     return Response.json({ words });
   } catch (err) {
     console.error('suggest-vocab error', err);
-    return Response.json({ error: 'Could not suggest words right now. 🌸', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Could not suggest words right now. 🌸' }, { status: 500 });
   }
 }

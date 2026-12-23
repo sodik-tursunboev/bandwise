@@ -1,7 +1,10 @@
+import { guard } from '@/lib/serverAuth';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const { searchParams } = new URL(req.url);
     const q = searchParams.get('q') || 'English cartoons for kids';

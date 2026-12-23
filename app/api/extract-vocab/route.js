@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
@@ -28,6 +29,8 @@ Rules:
 - If the text is too simple to contain 5 genuinely advanced words, return fewer rather than padding with basic vocabulary.`;
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const { text, source } = await req.json();
     if (!text || typeof text !== 'string' || text.trim().length < 40) {
@@ -61,6 +64,6 @@ export async function POST(req) {
     return Response.json({ words: Array.isArray(parsed.words) ? parsed.words : [] });
   } catch (err) {
     console.error('extract-vocab route error', err);
-    return Response.json({ error: 'Could not extract vocabulary right now.', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Could not extract vocabulary right now.' }, { status: 500 });
   }
 }

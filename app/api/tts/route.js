@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +9,8 @@ const MODEL = 'canopylabs/orpheus-v1-english';
 const DEFAULT_VOICE = 'hannah';
 
 export async function POST(req) {
+  const denied = await guard(req, 'tts');
+  if (denied) return denied;
   try {
     const { text, voice } = await req.json();
     if (!text || typeof text !== 'string') {
@@ -79,6 +82,6 @@ export async function POST(req) {
     });
   } catch (err) {
     console.error('tts route error', err);
-    return Response.json({ error: 'Something went wrong generating speech.', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Something went wrong generating speech.' }, { status: 500 });
   }
 }

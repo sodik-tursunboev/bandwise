@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
@@ -28,6 +29,8 @@ Respond with ONLY a raw JSON object (no markdown fences) shaped exactly like:
 Be realistic but kind — this is a practice tool, not a real exam.`;
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) return Response.json({ error: 'Server is missing ANTHROPIC_API_KEY.' }, { status: 500 });
@@ -75,6 +78,6 @@ export async function POST(req) {
     return Response.json(parsed);
   } catch (err) {
     console.error('writing-feedback route error', err);
-    return Response.json({ error: 'Could not grade your essay right now. ✍️', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Could not grade your essay right now. ✍️' }, { status: 500 });
   }
 }

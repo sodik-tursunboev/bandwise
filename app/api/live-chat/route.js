@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -76,6 +77,8 @@ async function callGroq(apiKey, history, message) {
 }
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const { message, history } = await req.json();
 
@@ -116,6 +119,6 @@ export async function POST(req) {
     return Response.json({ reply });
   } catch (err) {
     console.error('live-chat route error', err);
-    return Response.json({ error: 'Something went wrong. Try again.', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Something went wrong. Try again.' }, { status: 500 });
   }
 }

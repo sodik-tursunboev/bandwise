@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
@@ -36,6 +37,8 @@ Respond with ONLY a raw JSON object: {"question": "the examiner's question"}`,
 };
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) return Response.json({ error: 'Server is missing ANTHROPIC_API_KEY.' }, { status: 500 });
@@ -61,6 +64,6 @@ export async function POST(req) {
     return Response.json(parsed);
   } catch (err) {
     console.error('speaking route error', err);
-    return Response.json({ error: 'Could not generate a topic right now. 🎤', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Could not generate a topic right now. 🎤' }, { status: 500 });
   }
 }

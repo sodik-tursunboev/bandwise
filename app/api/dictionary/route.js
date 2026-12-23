@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
@@ -15,6 +16,8 @@ Given any word or short phrase, respond with ONLY a raw JSON object (no markdown
 If the input isn't a real English word or recognizable phrase, still respond in this shape, doing your best to interpret it, and note any uncertainty inside "meaning".`;
 
 export async function POST(req) {
+  const denied = await guard(req, 'word');
+  if (denied) return denied;
   try {
     const { word } = await req.json();
     if (!word || typeof word !== 'string' || !word.trim()) {
@@ -45,6 +48,6 @@ export async function POST(req) {
     return Response.json(parsed);
   } catch (err) {
     console.error('dictionary route error', err);
-    return Response.json({ error: 'Something went wrong looking that up.', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Something went wrong looking that up.' }, { status: 500 });
   }
 }

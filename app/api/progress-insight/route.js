@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
@@ -21,6 +22,8 @@ Rules:
 - Warm and human, never robotic. One emoji maximum in the headline only.`;
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const { summary } = await req.json();
     if (!summary) {
@@ -51,6 +54,6 @@ export async function POST(req) {
     return Response.json(parsed);
   } catch (err) {
     console.error('progress-insight error', err);
-    return Response.json({ error: 'Could not generate suggestions right now.', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Could not generate suggestions right now.' }, { status: 500 });
   }
 }

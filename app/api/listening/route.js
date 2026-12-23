@@ -1,3 +1,4 @@
+import { guard } from '@/lib/serverAuth';
 import Anthropic from '@anthropic-ai/sdk';
 
 export const runtime = 'nodejs';
@@ -48,6 +49,8 @@ Always include exactly 3 sections, each a different scenario type (e.g. everyday
 Vary difficulty slightly across the 3 sections (section 1 easiest, section 3 hardest), like a real IELTS test.`;
 
 export async function POST(req) {
+  const denied = await guard(req, 'ai');
+  if (denied) return denied;
   try {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) return Response.json({ error: 'Server is missing ANTHROPIC_API_KEY.' }, { status: 500 });
@@ -80,6 +83,6 @@ export async function POST(req) {
     return Response.json(parsed);
   } catch (err) {
     console.error('listening route error', err);
-    return Response.json({ error: 'Could not generate listening content right now. 🎧', debug: String(err?.message || err) }, { status: 500 });
+    return Response.json({ error: 'Could not generate listening content right now. 🎧' }, { status: 500 });
   }
 }
